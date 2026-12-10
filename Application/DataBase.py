@@ -199,18 +199,28 @@ class DataBase:
         finally:
             connection.close()
 
-    def get_sessions(self, class_id, start_date, end_date):
+    def get_session(self, session_id: str):
         connection = sqlite3.connect(self.file_path)
+
         try:
-            cursor = connection.execute(
-                "SELECT session_id, class_id, start_time, is_open, session_token FROM attendance_sessions WHERE class_id = ? AND start_time BETWEEN ? AND ?",
-                (class_id, start_date.isoformat(), end_date.isoformat())
+            cursor = connection.execute("""
+                SELECT session_id, class_id, start_time,
+                       is_open, session_token
+                FROM attendance_sessions
+                WHERE session_id = ?
+            """, (session_id,))
+
+            row = cursor.fetchone()
+
+            if row is None:
+                return None
+
+            return AttendanceSession(
+                session_id=row[0],
+                class_id=row[1],
+                start_time=datetime.fromisoformat(row[2]),
+                is_open=bool(row[3]),
+                session_token=row[4]
             )
-            sessions = []
-            for row in cursor.fetchall():
-                sessions.append(
-                    AttendanceSession(session_id=row[0], class_id=row[1], start_time=datetime.fromisoformat(row[2]) if row[2] else None, is_open=bool(row[3]) if row[3] is not None else None, session_token=row[4])
-                )
-            return sessions
         finally:
             connection.close()
