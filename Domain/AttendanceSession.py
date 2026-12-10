@@ -9,4 +9,4 @@ class AttendanceSession:
         self.session_token = session_token
 
     def get_check_in_URL(self) -> str: 
-        pass
+        return f"https://attendancechecker.com/checkin/{self.session_token}"

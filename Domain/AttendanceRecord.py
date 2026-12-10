@@ -6,4 +6,7 @@ class AttendanceRecord:
         self.session_id = session_id
         self.check_in_time = check_in_time
 
+
+
+
         
