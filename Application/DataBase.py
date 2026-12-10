@@ -1,10 +1,10 @@
 from datetime import datetime
 import sqlite3
 
-from AttendanceChecker.Domain import AttendanceRecord
-from AttendanceChecker.Domain.AttendanceSession import AttendanceSession
-from AttendanceChecker.Domain.ClassRoster import ClassRoster
-from AttendanceChecker.Domain.Student import Student
+from Domain import AttendanceRecord
+from Domain.AttendanceSession import AttendanceSession
+from Domain.ClassRoster import ClassRoster
+from Domain.Student import Student
 
 class DataBase:
     def __init__(self,file_path:str = "attendance.db"):
