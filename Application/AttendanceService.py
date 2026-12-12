@@ -1,7 +1,9 @@
 import datetime
 from secrets import token_urlsafe
 from uuid import uuid4
-from Domain import AttendanceRecord, AttendanceSession, ClassRoster
+from Domain.AttendanceRecord import AttendanceRecord
+from Domain.AttendanceSession import AttendanceSession
+from Domain.ClassRoster import ClassRoster
 
 class AttendanceService:
     def __init__(self, db):

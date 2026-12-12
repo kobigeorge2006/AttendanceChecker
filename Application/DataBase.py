@@ -1,6 +1,5 @@
 from datetime import datetime
 import sqlite3
-
 from Domain import AttendanceRecord
 from Domain.AttendanceSession import AttendanceSession
 from Domain.ClassRoster import ClassRoster
