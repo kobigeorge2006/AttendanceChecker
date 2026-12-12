@@ -24,15 +24,18 @@ def test_create_class_roster():
     assert roster.students == []
 
 def test_remove_student():
-    roster = ClassRoster("103", "History", ["Bob", "Charlie"])
-    result = roster.remove_student("Bob")
+    roster = ClassRoster("103", "History", [Student("s1", "Bob"), Student("s2", "Charlie")])
+    result = roster.remove_student("s1")
     assert result is True
-    assert "Bob" not in roster.students
+    assert Student("s1", "Bob") not in roster.students
 
 def test_add_duplicate_student():
-    roster = ClassRoster("104", "Art", ["David"])
-    roster.add_student("David")
-    assert roster.students.count("David") == 2
+    roster = ClassRoster("104", "Art", [Student("s1", "David") ])
+    assert roster.add_student(Student("s1", "David")) is False
+    assert len(roster.students) == 1
+
+    assert roster.add_student(Student("s2", "David")) is True
+    assert len(roster.students) == 2
 
 def test_start_attendance_session():
     db = Database(str(tmp_path / "attendance.db"))
