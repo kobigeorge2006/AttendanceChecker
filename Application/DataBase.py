@@ -6,7 +6,7 @@ from Domain.AttendanceSession import AttendanceSession
 from Domain.ClassRoster import ClassRoster
 from Domain.Student import Student
 
-class DataBase:
+class Database:
     def __init__(self,file_path:str = "attendance.db"):
         self.file_path = file_path
         self.create_tables()
@@ -87,7 +87,7 @@ class DataBase:
         finally:
             connection.close()
 
-    def save_roster(self, roster):
+    def save_class_roster(self, roster):
         connection = sqlite3.connect(self.file_path)
         try:
             with connection:
@@ -109,8 +109,7 @@ class DataBase:
         finally:
             connection.close()
 
-
-    def get_roster(self, class_id):
+    def get_class_roster(self, class_id):
         connection = sqlite3.connect(self.file_path)
         try:
             cursor = connection.execute(
@@ -124,7 +123,7 @@ class DataBase:
         finally:
             connection.close()
 
-    def save_session(self, session):
+    def save_attendance_session(self, session):
         connection = sqlite3.connect(self.file_path)
         try:
             connection.execute(
@@ -135,7 +134,7 @@ class DataBase:
         finally:
             connection.close()
 
-    def get_session_by_token(self, token):
+    def get_attendance_session_by_token(self, token):
         connection = sqlite3.connect(self.file_path)
         try:
             cursor = connection.execute(
@@ -149,7 +148,7 @@ class DataBase:
         finally:
             connection.close()
 
-    def update_session(self, session):
+    def update_attendance_session(self, session):
         connection = sqlite3.connect(self.file_path)
         try:
             connection.execute(
@@ -172,7 +171,7 @@ class DataBase:
         finally:
             connection.close()
 
-    def save_attendance(self, record):
+    def save_attendance_record(self, record):
         connection = sqlite3.connect(self.file_path)
         try:
             connection.execute(
@@ -183,7 +182,7 @@ class DataBase:
         finally:
             connection.close()
 
-    def get_attendance(self, session_id):
+    def get_attendance_records_by_session(self, session_id):
         connection = sqlite3.connect(self.file_path)
         try:
             cursor = connection.execute(
@@ -199,7 +198,7 @@ class DataBase:
         finally:
             connection.close()
 
-    def get_session(self, session_id: str):
+    def get_attendance_session(self, session_id: str):
         connection = sqlite3.connect(self.file_path)
 
         try:

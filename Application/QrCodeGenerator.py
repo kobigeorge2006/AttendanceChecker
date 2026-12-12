@@ -1,4 +1,6 @@
-from PIL.Image import Image
-class QrCodeGenerator:
-    def generateCode(self, check_in_URL) -> Image:
-        pass
+import qrcode
+
+class QRCodeGenerator:
+    def generate_code(self, check_in_url: str):
+        qr_image = qrcode.make(check_in_url)
+        return qr_image.get_image

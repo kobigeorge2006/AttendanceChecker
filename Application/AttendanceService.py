@@ -7,7 +7,7 @@ class AttendanceService:
     def __init__(self, db):
         self.db = db
 
-    def createClass(self, class_name):
+    def create_class(self, class_name):
         class_id = str(uuid4())
         class_roster = ClassRoster(class_id, class_name)
 
@@ -15,7 +15,7 @@ class AttendanceService:
 
         return class_roster
 
-    def enrollStudent(self, class_id, student_id):
+    def enroll_student(self, class_id, student_id):
         class_roster = self.db.get_class_roster(class_id)
         student = self.db.get_student(student_id)
 
@@ -31,7 +31,8 @@ class AttendanceService:
         class_roster.add_student(student)
         self.db.save_class_roster(class_roster)
         return class_roster
-    def startSession(self, class_id):
+
+    def start_session(self, class_id):
         roster = self.db.get_class_roster(class_id)
         if roster is None:
             raise ValueError(f"Class with ID {class_id} does not exist.")   
@@ -47,7 +48,7 @@ class AttendanceService:
 
         return session
 
-    def checkIn(self, session_token, student_id, name):
+    def check_in(self, session_token, student_id, name):
         session = self.db.get_attendance_session_by_token(session_token)
 
         if session is None:
@@ -82,7 +83,8 @@ class AttendanceService:
             datetime.now()
         )
         self.db.save_attendance_record(record)
-    def closeSession(self, session_id):
+
+    def close_session(self, session_id):
         session = self.db.get_attendance_session(session_id)
         if session is None:
             raise ValueError(f"Session with ID {session_id} does not exist.")

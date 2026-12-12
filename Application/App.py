@@ -1,19 +1,19 @@
 import streamlit as st
 
-def showTeacherDashboard():
+def show_teacher_dashboard():
     pass
 
-def showRosterForm():
+def show_roster_form():
     pass
 
-def displayQrCode():
+def display_qr_code():
     pass
 
-def showCheckInForm():
+def show_check_in_form():
     pass
 
-def displayAttendance():
+def display_attendance():
     pass
 
-def showAssistanceChat():
+def show_assistance_chat():
     pass

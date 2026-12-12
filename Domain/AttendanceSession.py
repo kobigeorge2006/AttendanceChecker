@@ -8,5 +8,5 @@ class AttendanceSession:
         self.is_open = is_open
         self.session_token = session_token
 
-    def get_check_in_URL(self) -> str: 
+    def get_check_in_url(self) -> str:
         return f"https://attendancechecker.com/checkin/{self.session_token}"
