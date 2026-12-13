@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime
 from secrets import token_urlsafe
 from uuid import uuid4
 from Domain.AttendanceRecord import AttendanceRecord

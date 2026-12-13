@@ -1,6 +1,6 @@
 from datetime import datetime
 import sqlite3
-from Domain import AttendanceRecord
+from Domain.AttendanceRecord import AttendanceRecord
 from Domain.AttendanceSession import AttendanceSession
 from Domain.ClassRoster import ClassRoster
 from Domain.Student import Student
@@ -96,15 +96,39 @@ class Database:
                     ON CONFLICT(class_id)
                     DO UPDATE SET class_name=excluded.class_name
                 """, (roster.class_id, roster.class_name))
+                connection.execute(
+                    "DELETE FROM enrollments WHERE class_id = ?",
+                    (roster.class_id,)
+                )
 
-            for student in roster.students:
-                connection.execute("""
-                    INSERT OR REPLACE INTO students (student_id, name) 
-                    VALUES (?, ?)
-                    ON CONFLICT(student_id)
-                    DO UPDATE SET name=excluded.name
-                """, (student.student_id, student.name))
+                for student in roster.students:
+                    connection.execute("""
+                        INSERT OR REPLACE INTO students (student_id, name) 
+                        VALUES (?, ?)
+                        ON CONFLICT(student_id)
+                        DO UPDATE SET name=excluded.name
+                    """, (student.student_id, student.name))
 
+                    connection.execute("""
+                        INSERT OR REPLACE INTO enrollments (class_id, student_id)
+                        VALUES (?, ?)
+                    """, (roster.class_id, student.student_id))
+
+        finally:
+            connection.close()
+
+    def get_students_in_class(self, class_id):
+        connection = sqlite3.connect(self.file_path)
+        try:
+            cursor = connection.execute("""
+                SELECT s.student_id, s.name
+                FROM students AS s
+                JOIN enrollments AS e
+                ON e.student_id = s.student_id
+                WHERE e.class_id = ?
+            """, (class_id,))
+            rows = cursor.fetchall()
+            return [Student(row[0], row[1]) for row in rows]
         finally:
             connection.close()
 
@@ -197,6 +221,31 @@ class Database:
         finally:
             connection.close()
 
+    def get_attendance_record(self, record_id):
+        connection = sqlite3.connect(self.file_path)
+        try:
+            cursor = connection.execute(
+                """
+                SELECT record_id, student_id, session_id, check_in_time
+                FROM attendance_records
+                WHERE record_id = ?
+                """,
+                (record_id,)
+            )
+            row = cursor.fetchone()
+
+            if row:
+                return AttendanceRecord(
+                    record_id=row[0],
+                    student_id=row[1],
+                    session_id=row[2],
+                    check_in_time=datetime.fromisoformat(row[3])
+                )
+
+            return None
+        finally:
+            connection.close()
+
     def get_attendance_session(self, session_id: str):
         connection = sqlite3.connect(self.file_path)
 
@@ -222,3 +271,4 @@ class Database:
             )
         finally:
             connection.close()
+

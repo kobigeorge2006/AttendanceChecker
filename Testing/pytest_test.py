@@ -37,7 +37,7 @@ def test_add_duplicate_student():
     assert roster.add_student(Student("s2", "David")) is True
     assert len(roster.students) == 2
 
-def test_start_attendance_session():
+def test_start_attendance_session(tmp_path):
     db = Database(str(tmp_path / "attendance.db"))
 
     roster = ClassRoster("class1", "Math", [])
@@ -48,7 +48,7 @@ def test_start_attendance_session():
 
     assert session.is_open is True
 
-def test_save_student():
+def test_save_student(tmp_path):
     db = Database(str(tmp_path / "attendance.db"))
     student = Student("s1", "Eve")
     db.save_student(student)
@@ -76,7 +76,6 @@ def test_save_attendance_session(tmp_path):
 
     attendance_service = AttendanceService(db)
     session = attendance_service.start_session("class3")
-    db.save_attendance_session(session)
 
     saved_session = db.get_attendance_session(session.session_id)
     assert saved_session is not None
