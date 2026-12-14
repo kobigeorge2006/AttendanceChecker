@@ -64,9 +64,13 @@ class AttendanceService:
         if student is None:
             raise ValueError(f"Student with ID {student_id} does not exist.")
 
+        roster = self.db.get_class_roster(session.class_id)
+        if roster is None:
+            raise ValueError(f"Class with ID {session.class_id} does not exist.")
+
         is_enrolled = False
 
-        for enrolled_student in ClassRoster.students:
+        for enrolled_student in roster.students:
             if enrolled_student.student_id == student_id:
                 is_enrolled = True
                 break
