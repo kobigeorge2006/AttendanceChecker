@@ -94,3 +94,136 @@ def test_record_attendance(tmp_path):
     assert saved_record is not None
     assert saved_record.record_id == "r1"
     assert saved_record.student_id == "s1"
+
+
+def test_same_name_different_ids_are_allowed():
+    roster = ClassRoster(
+        "104",
+        "Art",
+        [Student("d1", "David")]
+    )
+
+    assert roster.add_student(Student("d2", "David")) is True
+    assert len(roster.students) == 2
+
+
+def test_duplicate_id_is_rejected():
+    roster = ClassRoster(
+        "104",
+        "Art",
+        [Student("d1", "David")]
+    )
+
+    assert roster.add_student(Student("d1", "David")) is False
+    assert len(roster.students) == 1
+
+
+def test_save_and_load_class_roster(tmp_path):
+    db = Database(str(tmp_path / "attendance.db"))
+    roster = ClassRoster(
+        "class2",
+        "Science",
+        [Student("s1", "Alice")]
+    )
+
+    db.save_class_roster(roster)
+    loaded = db.get_class_roster("class2")
+
+    assert loaded is not None
+    assert loaded.class_id == "class2"
+    assert loaded.class_name == "Science"
+    assert loaded.get_students()[0].student_id == "s1"
+
+def test_remove_only_student_leaves_empty_roster():
+    roster = ClassRoster("103", "History", [Student("s1", "Bob")])
+
+    assert roster.remove_student("s1") is True
+    assert roster.students == []
+
+
+def test_remove_student_does_not_affect_other_names():
+    roster = ClassRoster(
+        "103",
+        "History",
+        [Student("s1", "Bob"), Student("s2", "Bob")]
+    )
+
+    assert roster.remove_student("s1") is True
+    assert len(roster.students) == 1
+    assert roster.students[0].student_id == "s2"
+
+
+def test_get_students_returns_roster_list():
+    students = [Student("s1", "Bob"), Student("s2", "Charlie")]
+    roster = ClassRoster("103", "History", students)
+
+    assert roster.get_students() == students
+
+
+def test_duplicate_student_id_in_initial_roster_raises():
+    with pytest.raises(ValueError):
+        ClassRoster(
+            "104",
+            "Art",
+            [Student("d1", "David"), Student("d1", "David")]
+        )
+
+
+def test_saved_roster_removes_deleted_enrollment(tmp_path):
+    db = Database(str(tmp_path / "attendance.db"))
+    roster = ClassRoster(
+        "class2",
+        "Science",
+        [Student("s1", "Alice"), Student("s2", "Bob")]
+    )
+    db.save_class_roster(roster)
+
+    roster.remove_student("s1")
+    db.save_class_roster(roster)
+    loaded = db.get_class_roster("class2")
+
+    assert [student.student_id for student in loaded.students] == ["s2"]
+
+
+def test_get_unknown_class_returns_none(tmp_path):
+    db = Database(str(tmp_path / "attendance.db"))
+
+    assert db.get_class_roster("missing") is None
+
+
+def test_duplicate_attendance_record_is_rejected(tmp_path):
+    db = Database(str(tmp_path / "attendance.db"))
+    record = AttendanceRecord(
+        "r1", "s1", "session1", datetime.now()
+    )
+
+    db.save_attendance_record(record)
+
+    with pytest.raises(sqlite3.IntegrityError):
+        db.save_attendance_record(record)
+
+
+def test_get_attendance_records_by_session(tmp_path):
+    db = Database(str(tmp_path / "attendance.db"))
+    db.save_attendance_record(
+        AttendanceRecord("r1", "s1", "session1", datetime.now())
+    )
+    db.save_attendance_record(
+        AttendanceRecord("r2", "s2", "session1", datetime.now())
+    )
+
+    records = db.get_attendance_records_by_session("session1")
+
+    assert len(records) == 2
+    assert {record.student_id for record in records} == {"s1", "s2"}
+
+
+def test_close_attendance_session(tmp_path):
+    db = Database(str(tmp_path / "attendance.db"))
+    roster = ClassRoster("class1", "Math", [])
+    db.save_class_roster(roster)
+
+    session = AttendanceService(db).start_session("class1")
+    closed_session = AttendanceService(db).close_session(session.session_id)
+
+    assert closed_session.is_open is False
