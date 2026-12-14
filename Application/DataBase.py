@@ -209,7 +209,7 @@ class Database:
         connection = sqlite3.connect(self.file_path)
         try:
             cursor = connection.execute(
-                "SELECT student_id, check_in_time FROM attendance_records WHERE session_id = ?",
+                "SELECT record_id, student_id, check_in_time FROM attendance_records WHERE session_id = ?",
                 (session_id,)
             )
             records = []
