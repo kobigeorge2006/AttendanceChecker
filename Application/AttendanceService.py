@@ -4,6 +4,7 @@ from uuid import uuid4
 from Domain.AttendanceRecord import AttendanceRecord
 from Domain.AttendanceSession import AttendanceSession
 from Domain.ClassRoster import ClassRoster
+from Domain.Student import Student
 
 class AttendanceService:
     def __init__(self, db):
@@ -89,6 +90,17 @@ class AttendanceService:
             datetime.now()
         )
         self.db.save_attendance_record(record)
+
+    def add_student_to_class(self, class_id, student_name):
+        student_id = str(uuid4())
+        student = Student(student_id, student_name)
+        self.db.save_student(student)
+        return self.enroll_student(class_id, student_id)
+
+    def create_student(self, student_id, name):
+        student = Student(student_id, name)
+        self.db.save_student(student)
+        return student
 
     def close_session(self, session_id):
         session = self.db.get_attendance_session(session_id)

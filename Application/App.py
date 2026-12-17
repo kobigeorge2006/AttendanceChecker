@@ -27,6 +27,19 @@ def show_roster_form():
         else:
             st.error("Please enter a class name")
 
+    student_name = st.text_input("Student Name")
+    class_id = st.text_input("Class ID")
+
+    if st.button("Add student"):
+        if student_name.strip() and class_id.strip():
+            attendance_service = AttendanceService(Database())
+            roster = attendance_service.add_student_to_class(
+                class_id,
+                student_name
+            )
+            st.success("Student added successfully!")
+        else:
+            st.error("Please enter the class ID and student name")
 def display_qr_code():
     pass
 
