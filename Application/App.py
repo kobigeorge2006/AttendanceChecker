@@ -1,4 +1,6 @@
 import streamlit as st
+from Application.AttendanceService import AttendanceService
+from Application.DataBase import Database
 
 def show_welcome_screen():
     st.title("Welcome to the Attendance Checker App")
@@ -9,7 +11,21 @@ def show_teacher_dashboard():
     pass
 
 def show_roster_form():
-    pass
+    st.title("Class Roster")
+
+    st.subheader("Create a class")
+
+    class_name = st.text_input("Class Name")
+
+    if st.button("Create Class"):
+        if class_name.strip():
+            attendance_service = AttendanceService(Database())
+            roster = attendance_service.create_class(class_name)
+            st.success(
+                f"Class created successfully! Class ID: {roster.class_id}"
+            )
+        else:
+            st.error("Please enter a class name")
 
 def display_qr_code():
     pass

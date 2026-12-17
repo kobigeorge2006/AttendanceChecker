@@ -11,7 +11,7 @@ class AttendanceService:
 
     def create_class(self, class_name):
         class_id = str(uuid4())
-        class_roster = ClassRoster(class_id, class_name)
+        class_roster = ClassRoster(class_id, class_name, [])
 
         self.db.save_class_roster(class_roster)
 
