@@ -1,6 +1,8 @@
 import streamlit as st
 from Application.AttendanceService import AttendanceService
 from Application.DataBase import Database
+from Application.QrCodeGenerator import QrCodeGenerator 
+
 
 def show_welcome_screen():
     st.title("Welcome to the Attendance Checker App")
@@ -8,7 +10,17 @@ def show_welcome_screen():
     st.write("Use the navigation menu on the left to access different features.")
 
 def show_teacher_dashboard():
-    pass
+    st.title("Teacher Dashboard")
+
+    st.subheader("All classes")
+
+    classes = Database().get_all_classes()
+
+    if classes:
+        st.dataframe(classes, hide_index=True, use_container_width=True)
+    else: 
+        st.info("No classes found. Please create a class first.")
+
 
 def show_roster_form():
     st.title("Class Roster")
@@ -41,7 +53,17 @@ def show_roster_form():
         else:
             st.error("Please enter the class ID and student name")
 def display_qr_code():
-    pass
+    st.title("Take Attendance")
+
+    class_id = st.text_input("Class ID")
+
+    if st.button("Generate QR Code"):
+        if class_id.strip():
+            qr_code_generator = QrCodeGenerator()
+            qr_code_image = qr_code_generator.generate_qr_code(class_id)
+            st.image(qr_code_image, caption="Scan this QR code to check in")
+        else:
+            st.error("Please enter a class ID")
 
 def show_check_in_form():
     pass

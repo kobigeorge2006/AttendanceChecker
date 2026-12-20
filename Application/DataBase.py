@@ -146,6 +146,26 @@ class Database:
         finally:
             connection.close()
 
+    def get_all_classes(self):
+        connection = sqlite3.connect(self.file_path)
+        try:
+            cursor = connection.execute(
+                """
+                SELECT class_id, class_name
+                FROM class_rosters
+                ORDER BY class_name
+                """
+            )
+            return [
+                {
+                    "Class Name": row[1],
+                    "Class ID": row[0]
+                }
+                for row in cursor.fetchall()
+            ]
+        finally:
+            connection.close()
+
     def save_attendance_session(self, session):
         connection = sqlite3.connect(self.file_path)
         try:
