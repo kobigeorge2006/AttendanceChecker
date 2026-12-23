@@ -2,6 +2,7 @@ import streamlit as st
 from Application.AttendanceService import AttendanceService
 from Application.DataBase import Database
 from Application.QrCodeGenerator import QrCodeGenerator 
+from urllib.parse import urlencode
 
 
 def show_welcome_screen():
@@ -59,14 +60,29 @@ def display_qr_code():
 
     if st.button("Generate QR Code"):
         if class_id.strip():
+            base_url = "http://localhost:8501"
+            check_in_url = f"{base_url}?{urlencode({'page': 'check-in', 'class_id': class_id})}"
+
             qr_code_generator = QrCodeGenerator()
-            qr_code_image = qr_code_generator.generate_qr_code(class_id)
+            qr_code_image = qr_code_generator.generate_qr_code(check_in_url)
+
             st.image(qr_code_image, caption="Scan this QR code to check in")
         else:
             st.error("Please enter a class ID")
 
 def show_check_in_form():
-    pass
+    st.title("Student Check-In")
+
+    class_id = st.query_params.get("class_id", "")
+    student_name = st.text_input("Student Name")
+
+    if st.button("Check In"):
+        if student_name.strip() and class_id:
+            st.success(
+                f"{student_name} checked in to class {class_id}"
+            )
+        else:
+            st.error("Missing student name or class ID")
 
 def display_attendance():
     pass
@@ -78,6 +94,11 @@ st.set_page_config(
     page_title="Attendance Checker",
     layout="wide"
 )
+
+if st.query_params.get("page") == "check-in":
+    show_check_in_form()
+    st.stop()
+
 
 
 st.sidebar.title("Attendance Checker")

@@ -72,6 +72,7 @@ class Database:
         finally:
             connection.close()
 
+
     def get_student(self, student_id):
         connection = sqlite3.connect(self.file_path)
         try:
@@ -163,6 +164,37 @@ class Database:
                 }
                 for row in cursor.fetchall()
             ]
+        finally:
+            connection.close()
+
+    def delete_class(self, class_id):
+        connection = sqlite3.connect(self.file_path)
+        try:
+            with connection:
+                connection.execute(
+                    """
+                    DELETE FROM attendance_records
+                    WHERE session_id IN (
+                        SELECT session_id
+                        FROM attendance_sessions
+                        WHERE class_id = ?
+                    )
+                    """,
+                    (class_id,)
+                )
+                connection.execute(
+                    "DELETE FROM attendance_sessions WHERE class_id = ?",
+                    (class_id,)
+                )
+                connection.execute(
+                    "DELETE FROM enrollments WHERE class_id = ?",
+                    (class_id,)
+                )
+                cursor = connection.execute(
+                    "DELETE FROM class_rosters WHERE class_id = ?",
+                    (class_id,)
+                )
+                return cursor.rowcount > 0
         finally:
             connection.close()
 
